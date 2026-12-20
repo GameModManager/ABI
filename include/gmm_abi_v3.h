@@ -101,7 +101,13 @@ enum { GMM_ANIM_PARSE = 1 };
 enum { GMM_SORT_RUN = 1 };
 enum { GMM_TOOL_INVOKE = 1 };
 enum { GMM_STAGE_INSTALL = 1 };
-enum { GMM_VALIDATE_DIR = 1 };
+/* Method 1 is the legacy SDK path. Method 2 borrows a UTF-8 path for
+ * this call only and writes a uint8_t verdict (zero or one) on GMM_OK.
+ * Unsupported methods must return GMM_UNSUPPORTED. */
+enum { GMM_VALIDATE_DIR = 1, GMM_VALIDATE_DIR_UTF8 = 2 };
+typedef struct {
+    const char *path_utf8;
+} GmmValidateDirArgs;
 enum { GMM_EVENT_DELIVER = 1 };
 enum { GMM_DIAGNOSE_COLLECT = 1 };
 enum { GMM_ORDER_WRITE = 1 };
