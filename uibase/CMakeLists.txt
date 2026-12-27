@@ -45,3 +45,6 @@ if(GMM_BUILD_TESTS)
 endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/gmm_add_plugin.cmake)
+if(WIN32)
+    target_link_libraries(uibase PRIVATE version)  # GetFileVersionInfoW
+endif()
