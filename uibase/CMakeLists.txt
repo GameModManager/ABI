@@ -15,15 +15,24 @@ add_library(uibase SHARED ${_uibase_sources} ${_uibase_headers})
 set_target_properties(uibase PROPERTIES AUTOMOC ON AUTOUIC ON)
 target_compile_features(uibase PUBLIC cxx_std_23)  # std::generator: GCC 14+
 target_include_directories(uibase PUBLIC include PRIVATE src)
-# -iquote: uibase/strings.h must not shadow the system <strings.h>
-target_compile_options(uibase PRIVATE
-    -iquote${CMAKE_CURRENT_SOURCE_DIR}/include/uibase
-    -iquote${CMAKE_CURRENT_SOURCE_DIR}/include/uibase/game_features)
+# -iquote: uibase/strings.h must not shadow the system <strings.h>. MSVC has no
+# -iquote and no <strings.h> to shadow.
+if(MSVC)
+    target_include_directories(uibase PRIVATE
+        include/uibase include/uibase/game_features)
+    target_compile_options(uibase PRIVATE /utf-8)
+else()
+    target_compile_options(uibase PRIVATE
+        -iquote${CMAKE_CURRENT_SOURCE_DIR}/include/uibase
+        -iquote${CMAKE_CURRENT_SOURCE_DIR}/include/uibase/game_features)
+endif()
 target_compile_definitions(uibase PRIVATE UIBASE_EXPORT SPDLOG_USE_STD_FORMAT)
 target_link_libraries(uibase
     PUBLIC Qt6::Widgets Qt6::Network Qt6::QuickWidgets
     PRIVATE spdlog::spdlog_header_only Qt6::Qml Qt6::Quick)
-target_link_options(uibase PRIVATE -Wl,--no-undefined)
+if(NOT MSVC)
+    target_link_options(uibase PRIVATE -Wl,--no-undefined)
+endif()
 target_precompile_headers(uibase PRIVATE src/pch.h)
 
 if(GMM_BUILD_TESTS)
