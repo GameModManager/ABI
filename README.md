@@ -9,3 +9,4 @@ Shared ABI / interface definitions for GameModManager.
 ## Usage
 
 Core, Plugins, and third-party plugin authors include this header to build against the stable ABI.
+- `uibase/` — plugin API v3: MO2's plugin library, ported (GPL-3.0-or-later, see `uibase/README.md`).
