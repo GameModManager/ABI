@@ -35,7 +35,8 @@ for cls, header in CLASSES.items():
             sys.exit(f"{cls}::{name} returns a reference; override it by hand")
         body = f'qWarning("GMM does not implement {cls}::{name} yet");'
         if not re.search(r"\bvoid\s*$", head.strip() + " ") or "*" in head:
-            body += " return {};"
+            # Version has no default constructor
+            body += " return Version(0, 0, 0);" if head.strip() == "Version" else " return {};"
         text.append(f"  {decl} override {{ {body} }}")
     text.append("};")
 out.write_text("\n".join(text).replace("\nstruct ", "\nusing namespace MOBase;\nstruct ", 1) + "\n")
