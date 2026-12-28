@@ -2,6 +2,7 @@
 // A process "HANDLE" here carries the child pid.
 #include "utility.h"
 #include "log.h"
+#include "peversion.h"
 #include <uibase/gmm/wineprefix.h>
 #include <QDesktopServices>
 #include <QFileIconProvider>
@@ -302,9 +303,8 @@ QIcon iconForExecutable(const QString& path)
 {
   return QFileIconProvider().icon(QFileInfo(path));
 }
-// TODO(gmm): read the PE version resource; game plugins need it.
-QString getFileVersion(const QString&) { return {}; }
-QString getProductVersion(const QString&) { return {}; }
+QString getFileVersion(const QString& path) { return pe::fileVersion(path); }
+QString getProductVersion(const QString& path) { return pe::productVersion(path); }
 std::wstring formatSystemMessage(DWORD id)
 {
   return shell::formatError(static_cast<int>(id)).toStdWString();

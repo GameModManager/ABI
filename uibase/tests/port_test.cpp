@@ -2,6 +2,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QtEndian>
 #include <uibase/gmm/wineprefix.h>
 #include <uibase/registry.h>
 #include <uibase/utility.h>
@@ -189,6 +190,52 @@ private slots:
     write("s.ini", utf16);
     QVERIFY(!ini("s.ini", L"G", L"a", L"1"));
     QCOMPARE(read("s.ini"), utf16);
+  }
+  void readsPeVersionResource()
+  {
+    // A minimal PE32+: one section holding type 16 -> name -> language -> data.
+    QByteArray pe(0x400, '\0');
+    const auto u16 = [&](int at, quint16 v) { qToLittleEndian(v, pe.data() + at); };
+    const auto u32 = [&](int at, quint32 v) { qToLittleEndian(v, pe.data() + at); };
+    u16(0, 0x5A4D);
+    u32(0x3C, 0x40);
+    u32(0x40, 0x4550);
+    u16(0x46, 1);       // sections
+    u16(0x54, 240);     // optional header size
+    u16(0x58, 0x20B);   // PE32+
+    u32(0x58 + 128, 0x1000);
+    const int section = 0x58 + 240;
+    u32(section + 8, 0x200);
+    u32(section + 12, 0x1000);
+    u32(section + 16, 0x200);
+    u32(section + 20, 0x200);
+    const int root = 0x200;
+    for (int level = 0; level < 3; ++level) {
+      const int at = root + level * 24;
+      u16(at + 14, 1);
+      u32(at + 16, level == 0 ? 16 : 1);
+      u32(at + 20, level < 2 ? (0x80000000u | (level + 1) * 24) : 72);
+    }
+    u32(root + 72, 0x1000 + 96);  // data RVA
+    u32(root + 76, 128);
+    const int block = root + 96;
+    u32(block + 4, 0xFEEF04BD);
+    u32(block + 12, (1u << 16) | 10);
+    u32(block + 16, (163u << 16) | 0);
+    const QString key = "ProductVersion", value = "1.10.163.0";
+    const int entry = block + 56;
+    u16(entry + 2, value.size() + 1);
+    for (int i = 0; i < key.size(); ++i)
+      u16(entry + 6 + i * 2, key[i].unicode());
+    const int valueAt = (entry - block + 6 + (key.size() + 1) * 2 + 3) / 4 * 4;
+    for (int i = 0; i < value.size(); ++i)
+      u16(block + valueAt + i * 2, value[i].unicode());
+    write("game.exe", pe);
+    QCOMPARE(MOBase::getFileVersion(path("game.exe")), "1.10.163.0");
+    QCOMPARE(MOBase::getProductVersion(path("game.exe")), "1.10.163.0");
+    write("junk.exe", pe.left(0x220));
+    QCOMPARE(MOBase::getFileVersion(path("junk.exe")), QString());
+    QCOMPARE(MOBase::getFileVersion(path("missing.exe")), QString());
   }
 };
 
