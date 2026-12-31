@@ -238,6 +238,8 @@ typedef const char* const* (*GmmSortFn)(const char* const* mod_folders, size_t c
 typedef char* (*GmmResolveFileFn)(const char* root, const char* relative_path, void* user_data);
 
 /* -- Registration context (the main struct) -- */
+typedef struct GmmRegistrationCtxV2 GmmRegistrationCtxV2;
+
 typedef struct GmmRegistrationCtxV2 {
     void* user_data;
 
