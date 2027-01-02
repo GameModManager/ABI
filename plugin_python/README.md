@@ -13,4 +13,4 @@ Changed for Linux:
 * `proxy`: rewritten for Linux; only takes files that define
   `createPlugin`/`createPlugins`.
 * `shims`: `QStandardPaths`, `%VAR%`, environment lookups and `winreg` read the
-  game's prefix.
+  game's prefix; `gmm_qt` covers a protected Qt call PyQt refuses on the mod list.

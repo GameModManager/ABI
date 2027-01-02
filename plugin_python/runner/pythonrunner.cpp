@@ -110,6 +110,7 @@ namespace mo2::python {
 
             // Plugins' Windows lookups go into the game's Proton prefix.
             py::module_::import("gmm_winpaths").attr("install")();
+            py::module_::import("gmm_qt").attr("install")();
 
             m_Configured = true;
             return true;
